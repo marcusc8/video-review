@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Tasks</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f5f5f2;color:#1d1d1b}
+main{max-width:640px;margin:70px auto;background:#fff;border:1px solid #e2e2dc;border-radius:14px;padding:32px}
+h1{margin:0 0 20px;font-size:26px} form{display:flex;gap:10px}
+input[type=text]{flex:1;font:inherit;padding:10px 12px;border:1px solid #c9c9c1;border-radius:8px}
+button{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:8px;background:#2457d6;color:#fff}
+ul{list-style:none;margin:22px 0 0;padding:0} li{padding:12px 4px;border-top:1px solid #ecece6} li label{display:flex;gap:12px;align-items:center}
+li:has(:checked) span{text-decoration:line-through;color:#8a8a80} #left{margin-top:18px;color:#6b6b62}
+</style></head>
+<body><main><h1>Tasks</h1>
+<form><input type="text" aria-label="New task" placeholder="What needs doing?"><button>Add</button></form><ul></ul><p id="left"></p></main>
+<script>
+const ul = document.querySelector("ul"), input = document.querySelector("input");
+const count = () => { const n = ul.querySelectorAll("input:not(:checked)").length; document.getElementById("left").textContent = n + (n === 1 ? " task" : " tasks") + " left"; };
+const add = (words) => { const li = document.createElement("li"), label = document.createElement("label"), box = document.createElement("input"), span = document.createElement("span"); box.type = "checkbox"; box.onchange = count; span.textContent = words; label.append(box, span); li.append(label); ul.append(li); count(); };
+document.querySelector("form").onsubmit = (e) => { e.preventDefault(); if (input.value.trim()) add(input.value.trim()); input.value = ""; };
+add("Send the invoice");
+</script></body></html>

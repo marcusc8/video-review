@@ -1,0 +1,22 @@
+{
+  "name": "video-review",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An agent skill: record a walkthrough of a change, review it in a player with comments pinned to the video, and hand the comments back to the agent.",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:marcusc8/video-review",
+  "bin": {
+    "video-review": "scripts/video-review.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "demo": "node examples/demo/demo.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.62.0"
+  }
+}
