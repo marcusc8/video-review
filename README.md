@@ -48,7 +48,7 @@ It gives you an address to open. In the player:
 
 | Command | What it does |
 |---|---|
-| `record` | Runs a short Playwright script in a headless browser and measures the chapters while it films |
+| `record` | Runs a short Playwright script in a headless browser and measures the chapters while it films. The mouse is drawn in orange, with the name of what it is on and what it clicks |
 | `add` | Puts the recording in a list, `hub.json`, by stage and round, and cuts a still for each chapter |
 | `serve` | Shows the list on `127.0.0.1` and keeps your comments beside it, in `.video-review/` |
 | `wait` | Prints what you sent, with a picture of each spot, for the agent to act on |
