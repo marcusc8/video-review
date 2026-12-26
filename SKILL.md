@@ -52,8 +52,11 @@ export const signIn = async ({ page, url }) => {
 };
 ```
 
-`page` is a Playwright page. `click(target)` and `type(target, words)` move a visible pointer first, so the viewer can follow;
-`type` replaces what the field holds. Use them for what the viewer should see, and plain Playwright calls for the rest.
+`page` is a Playwright page. The recording draws the mouse: an orange halo with a name tag that follows it, an outline round
+what it is on, and "Click · Pay now" with a ring when it presses. `click(target)` and `type(target, words)` move it there slowly
+enough to follow; `type` replaces what the field holds. Use them for everything the viewer should see: a plain `locator.click()`
+jumps, and `fill()` moves no mouse at all. The tag reads the control's own name, so one that says only "button" has no
+accessible name: that is a finding.
 Wait for the result you claim (`waitFor`) in every chapter: a walk that breaks records nothing, so a finished recording means
 each step really happened.
 

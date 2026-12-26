@@ -5,19 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { grabFrame } from "./frame.mjs";
-
-/** Runs in every page of the recording: a dot that follows the mouse and rings when it is pressed. */
-function pointer() {
-  addEventListener("DOMContentLoaded", () => {
-    const dot = document.createElement("div");
-    dot.setAttribute("aria-hidden", "true");
-    dot.style.cssText = "position:fixed;left:-40px;top:-40px;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(230,50,90,.5);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);z-index:2147483647;pointer-events:none;box-sizing:border-box;transition:transform .12s";
-    document.documentElement.appendChild(dot);
-    addEventListener("mousemove", (e) => { dot.style.left = e.clientX + "px"; dot.style.top = e.clientY + "px"; }, true);
-    addEventListener("mousedown", () => { dot.style.transform = "scale(1.7)"; }, true);
-    addEventListener("mouseup", () => { dot.style.transform = ""; }, true);
-  });
-}
+import { press, showPointer } from "./pointer.mjs";
 
 /** Resolves to { video, chapters, notes }. Throws when the walk does: a walk that broke leaves no recording to mistake for a good one. */
 export async function record({ playwright, walk, url, out, width = 1440, height = 900 }) {
@@ -34,27 +22,17 @@ export async function record({ playwright, walk, url, out, width = 1440, height 
       await ctx.close();
     }
     const ctx = await browser.newContext({ viewport, storageState, recordVideo: { dir: tmp, size: viewport } });
-    await ctx.addInitScript(pointer);
+    await showPointer(ctx);
     const page = await ctx.newPage(), t0 = Date.now(), now = () => Math.round((Date.now() - t0) / 100) / 10, chapters = [], notes = [];
     page.on("pageerror", (e) => notes.push(`${now()} s: page error: ${e.message}`));
     page.on("console", (m) => { if (m.type() === "error") notes.push(`${now()} s: console error: ${m.text()}`); });
-    let at = [width / 2, height / 2];
     const pause = (ms = 1000) => page.waitForTimeout(ms);
     const tools = {
       page, url, pause,
       /** Starts a chapter; the one before ends here. `more`: desc, facts, card, pr, kind (references/list-format.md). */
       chapter(id, title, more = {}) { if (!/^[A-Za-z0-9_-]+$/.test(id) || chapters.some((c) => c.id === id)) throw new Error(`chapter id '${id}' must be letters, digits, - and _, and used once`); const t = now(); if (chapters.length) chapters.at(-1).endSec = t; chapters.push({ id, title, startSec: chapters.length ? t : 0, ...more }); },
-      /** Moves the pointer to the element slowly enough to follow, then presses it. */
-      async click(target) {
-        const el = typeof target === "string" ? page.locator(target) : target;
-        await el.scrollIntoViewIfNeeded();
-        const b = await el.boundingBox(), to = [b.x + b.width / 2, b.y + b.height / 2];
-        for (let i = 1; i <= 24; i++) { await page.mouse.move(at[0] + ((to[0] - at[0]) * i) / 24, at[1] + ((to[1] - at[1]) * i) / 24); await pause(18); }
-        at = to;
-        await pause(250);
-        await el.click();
-        await pause(700);
-      },
+      /** Moves the pointer to the element slowly enough to follow, rests on it, then presses it. */
+      click: (target) => press(page, target),
       /** Types into a field in place of what it holds. */
       async type(target, words) { await tools.click(target); await page.keyboard.press("ControlOrMeta+a"); await page.keyboard.type(words, { delay: 45 }); await pause(500); },
     };
